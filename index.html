@@ -1,26 +1,30 @@
 <!doctype html>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Flight prices</title>
-<style>body{font-family:Arial,sans-serif;margin:16px auto;padding:0 12px;max-width:1200px;background:#f2f5f8;color:#1c2733}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;align-items:start}.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:14px;box-shadow:0 1px 4px #0002}.card h3{margin:0;font-size:15px;font-weight:normal}.price{font-size:32px;font-weight:bold;margin:6px 0}.best{outline:3px solid #2e7d32}.down{color:#2e7d32;font-size:16px}.up{color:#b3261e;font-size:16px}h2{color:#1769aa}a{display:block;margin:6px 0}table{font-size:12px}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ccc;padding:6px;text-align:left}</style>
+<style>body{font-family:Arial,sans-serif;margin:16px auto;padding:0 12px;max-width:1200px;background:#f2f5f8;color:#1c2733}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;align-items:start}.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:14px;box-shadow:0 1px 4px #0002}.card h3{margin:0;font-size:15px;font-weight:normal}.price{font-size:32px;font-weight:bold;margin:6px 0}.best{outline:3px solid #2e7d32}.down{color:#2e7d32;font-size:16px}.up{color:#b3261e;font-size:16px}h2{color:#1769aa}a{display:block;margin:6px 0}table{font-size:12px}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ccc;padding:6px;text-align:left}.bars{display:flex;gap:4px;align-items:flex-end;margin-top:8px}.col{flex:1;max-width:48px;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;font:11px Arial;color:inherit;cursor:pointer}.col i{display:block;width:75%;background:#1769aa;border-radius:4px 4px 0 0}.col i.low{background:#2e7d32}.col:hover i,.col:focus i{opacity:.65}.info{font-size:12px;background:#f2f5f8;border-radius:6px;padding:6px;margin-top:6px}</style>
 <h1>✈ Winnipeg to Europe (CAD)</h1><div id="out">Loading…</div>
 <script>
 const owner = location.hostname.split('.')[0];
 const out = document.getElementById('out');
 const add = (parent, tag, text) => { const e = parent.appendChild(document.createElement(tag)); if (text !== undefined) e.textContent = text; return e; };
 const chart = (parent, rows) => {
-  const make = (tag, attrs, text) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text) e.textContent = text; return e; };
-  const svg = parent.appendChild(make('svg', {viewBox: '0 0 600 180', width: '100%'}));
-  const t = rows.map(r => Date.parse(r.checked)), p = rows.map(r => r.price);
-  const lo = Math.min(...p), hi = Math.max(...p);
-  const x = v => t.length > 1 && t[t.length - 1] > t[0] ? 50 + 500 * (v - t[0]) / (t[t.length - 1] - t[0]) : 300;
-  const y = v => hi > lo ? 140 - 110 * (v - lo) / (hi - lo) : 85;
-  svg.appendChild(make('polyline', {points: rows.map((r, i) => `${x(t[i])},${y(p[i])}`).join(' '), fill: 'none', stroke: '#1769aa', 'stroke-width': 3}));
-  rows.forEach((r, i) => {
-    const dot = svg.appendChild(make('circle', {cx: x(t[i]), cy: y(p[i]), r: 5, fill: r.price === lo ? '#2e7d32' : '#1769aa'}));
-    dot.appendChild(make('title', {}, `$${r.price}`));
+  const days = {};
+  rows.forEach(r => days[new Date(r.checked).toLocaleDateString('en-CA', {month: 'short', day: 'numeric'})] = r);
+  const list = Object.entries(days).slice(-7);
+  const hi = Math.max(...list.map(d => d[1].price)), lo = Math.min(...list.map(d => d[1].price));
+  const bars = add(parent, 'div'); bars.className = 'bars';
+  const info = add(parent, 'div'); info.className = 'info';
+  list.forEach(([day, r]) => {
+    const col = add(bars, 'button'); col.className = 'col';
+    add(col, 'span', '$' + r.price);
+    const bar = add(col, 'i');
+    bar.style.height = (90 * r.price / hi) + 'px';
+    if (r.price === lo) bar.className = 'low';
+    add(col, 'span', day);
+    const show = () => info.textContent = `${day}: $${r.price} · ${r.airline} · ${r.stops} stop(s) · ${r.minutes ? (r.minutes / 60).toFixed(1) : '?'} h`;
+    col.onmouseenter = col.onclick = col.onfocus = show;
+    show();
   });
-  svg.appendChild(make('text', {x: 4, y: 18, 'font-size': 14}, `High $${hi}`));
-  svg.appendChild(make('text', {x: 4, y: 172, 'font-size': 14}, `Low $${lo}`));
 };
 fetch(`https://raw.githubusercontent.com/${owner}/flight-tracker/main/history.json?t=${Date.now()}`)
 .then(r => r.json()).then(all => {
@@ -53,15 +57,6 @@ fetch(`https://raw.githubusercontent.com/${owner}/flight-tracker/main/history.js
     chart(card, rows);
     const link = add(card, 'a', 'Check on Google Flights');
     link.href = last.link;
-    const more = add(card, 'details');
-    add(more, 'summary', 'History');
-    const table = add(more, 'table');
-    const head = add(table, 'tr');
-    ['Checked', 'Price', 'Airline', 'Stops', 'Hours'].forEach(h => add(head, 'th', h));
-    rows.slice().reverse().forEach(r => {
-      const tr = add(table, 'tr');
-      [new Date(r.checked).toLocaleString(), '$' + r.price, r.airline, r.stops, r.minutes ? (r.minutes / 60).toFixed(1) : '?'].forEach(v => add(tr, 'td', v));
-    });
   }
   if (!Object.keys(groups).length) out.textContent = 'No prices in the last 7 days.';
 }).catch(() => out.textContent = 'No history yet. Run the tracker first.');
