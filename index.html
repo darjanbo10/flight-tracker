@@ -7,15 +7,38 @@
 const owner = location.hostname.split('.')[0];
 const out = document.getElementById('out');
 const add = (parent, tag, text) => { const e = parent.appendChild(document.createElement(tag)); if (text !== undefined) e.textContent = text; return e; };
+const chart = (parent, rows) => {
+  const make = (tag, attrs, text) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text) e.textContent = text; return e; };
+  const svg = parent.appendChild(make('svg', {viewBox: '0 0 600 180', width: '100%'}));
+  const t = rows.map(r => Date.parse(r.checked)), p = rows.map(r => r.price);
+  const lo = Math.min(...p), hi = Math.max(...p);
+  const x = v => t.length > 1 && t[t.length - 1] > t[0] ? 50 + 500 * (v - t[0]) / (t[t.length - 1] - t[0]) : 300;
+  const y = v => hi > lo ? 140 - 110 * (v - lo) / (hi - lo) : 85;
+  svg.appendChild(make('polyline', {points: rows.map((r, i) => `${x(t[i])},${y(p[i])}`).join(' '), fill: 'none', stroke: '#1769aa', 'stroke-width': 3}));
+  rows.forEach((r, i) => {
+    const dot = svg.appendChild(make('circle', {cx: x(t[i]), cy: y(p[i]), r: 5, fill: r.price === lo ? '#2e7d32' : '#1769aa'}));
+    dot.appendChild(make('title', {}, `$${r.price}`));
+  });
+  svg.appendChild(make('text', {x: 4, y: 18, 'font-size': 14}, `High $${hi}`));
+  svg.appendChild(make('text', {x: 4, y: 172, 'font-size': 14}, `Low $${lo}`));
+};
 fetch(`https://raw.githubusercontent.com/${owner}/flight-tracker/main/history.json?t=${Date.now()}`)
 .then(r => r.json()).then(all => {
   out.textContent = '';
   const since = new Date(Date.now() - 7 * 864e5).toISOString();
   const groups = {};
   all.filter(r => r.checked >= since).forEach(r => (groups[`${r.city}: ${r.depart} to ${r.back}`] ||= []).push(r));
+  const latest = Object.entries(groups).map(([n, g]) => [n, g[g.length - 1]]);
+  if (latest.length) {
+    const [n, r] = latest.reduce((a, b) => b[1].price < a[1].price ? b : a);
+    add(out, 'p', `Cheapest right now: ${n} at $${r.price}`).style.cssText = 'background:#e8f5e9;padding:12px;font-weight:bold';
+  }
   for (const [name, rows] of Object.entries(groups)) {
     const last = rows[rows.length - 1];
-    add(out, 'h2', `${name}: $${last.price}`);
+    const prev = rows[rows.length - 2];
+    const diff = prev ? last.price - prev.price : 0;
+    add(out, 'h2', `${name}: $${last.price}` + (diff < 0 ? ` ▼ $${-diff}` : diff > 0 ? ` ▲ $${diff}` : ''));
+    chart(out, rows);
     const link = add(out, 'a', 'Check on Google Flights');
     link.href = last.link;
     const table = add(out, 'table');
