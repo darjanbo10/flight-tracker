@@ -1,8 +1,8 @@
 <!doctype html>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Flight prices</title>
-<style>body{font-family:Arial,sans-serif;margin:16px;max-width:760px}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ccc;padding:6px;text-align:left}</style>
-<h1>Flight prices (CAD)</h1><div id="out">Loading…</div>
+<style>body{font-family:Arial,sans-serif;margin:16px auto;padding:0 12px;max-width:1200px;background:#f2f5f8;color:#1c2733}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;align-items:start}.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:14px;box-shadow:0 1px 4px #0002}.card h3{margin:0;font-size:15px;font-weight:normal}.price{font-size:32px;font-weight:bold;margin:6px 0}.best{outline:3px solid #2e7d32}.down{color:#2e7d32;font-size:16px}.up{color:#b3261e;font-size:16px}h2{color:#1769aa}a{display:block;margin:6px 0}table{font-size:12px}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ccc;padding:6px;text-align:left}</style>
+<h1>✈ Winnipeg to Europe (CAD)</h1><div id="out">Loading…</div>
 <script>
 const owner = location.hostname.split('.')[0];
 const out = document.getElementById('out');
@@ -27,21 +27,35 @@ fetch(`https://raw.githubusercontent.com/${owner}/flight-tracker/main/history.js
   out.textContent = '';
   const since = new Date(Date.now() - 7 * 864e5).toISOString();
   const groups = {};
-  all.filter(r => r.checked >= since).forEach(r => (groups[`${r.city}: ${r.depart} to ${r.back}`] ||= []).push(r));
+  all.filter(r => r.checked >= since).forEach(r => (groups[`${r.city}|${r.depart} to ${r.back}`] ||= []).push(r));
   const latest = Object.entries(groups).map(([n, g]) => [n, g[g.length - 1]]);
   if (latest.length) {
     const [n, r] = latest.reduce((a, b) => b[1].price < a[1].price ? b : a);
-    add(out, 'p', `Cheapest right now: ${n} at $${r.price}`).style.cssText = 'background:#e8f5e9;padding:12px;font-weight:bold';
+    add(out, 'p', `Cheapest right now: ${n.replace('|', ', ')} at $${r.price}`).style.cssText = 'background:#e8f5e9;padding:12px;font-weight:bold';
   }
+  const cols = add(out, 'div');
+  cols.className = 'cols';
+  const column = {};
+  const cheapest = Math.min(...latest.map(l => l[1].price));
   for (const [name, rows] of Object.entries(groups)) {
     const last = rows[rows.length - 1];
+    const [city, dates] = name.split('|');
+    if (!column[city]) { column[city] = add(cols, 'div'); add(column[city], 'h2', city); }
+    const card = add(column[city], 'div');
+    card.className = 'card' + (last.price === cheapest ? ' best' : '');
+    add(card, 'h3', dates);
     const prev = rows[rows.length - 2];
     const diff = prev ? last.price - prev.price : 0;
-    add(out, 'h2', `${name}: $${last.price}` + (diff < 0 ? ` ▼ $${-diff}` : diff > 0 ? ` ▲ $${diff}` : ''));
-    chart(out, rows);
-    const link = add(out, 'a', 'Check on Google Flights');
+    const price = add(card, 'div', `$${last.price} `);
+    price.className = 'price';
+    if (diff) add(price, 'span', (diff < 0 ? '▼ $' : '▲ $') + Math.abs(diff)).className = diff < 0 ? 'down' : 'up';
+    add(card, 'div', `${last.airline} · ${last.stops} stop(s) · ${last.minutes ? (last.minutes / 60).toFixed(1) : '?'} h`);
+    chart(card, rows);
+    const link = add(card, 'a', 'Check on Google Flights');
     link.href = last.link;
-    const table = add(out, 'table');
+    const more = add(card, 'details');
+    add(more, 'summary', 'History');
+    const table = add(more, 'table');
     const head = add(table, 'tr');
     ['Checked', 'Price', 'Airline', 'Stops', 'Hours'].forEach(h => add(head, 'th', h));
     rows.slice().reverse().forEach(r => {
