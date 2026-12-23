@@ -1,0 +1,8 @@
+{
+  "from": "YWG",
+  "destinations": {"LIS": "Lisbon", "OPO": "Porto", "KRK": "Krakow"},
+  "depart": "2027-07-26",
+  "returns": ["2027-08-07", "2027-08-08"],
+  "adults": 1,
+  "alert_drop": 20
+}

@@ -1,0 +1,31 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flight prices</title>
+<style>body{font-family:Arial,sans-serif;margin:16px;max-width:760px}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ccc;padding:6px;text-align:left}</style>
+<h1>Flight prices (CAD)</h1><div id="out">Loading…</div>
+<script>
+const owner = location.hostname.split('.')[0];
+const out = document.getElementById('out');
+const add = (parent, tag, text) => { const e = parent.appendChild(document.createElement(tag)); if (text !== undefined) e.textContent = text; return e; };
+fetch(`https://raw.githubusercontent.com/${owner}/flight-tracker/main/history.json?t=${Date.now()}`)
+.then(r => r.json()).then(all => {
+  out.textContent = '';
+  const since = new Date(Date.now() - 7 * 864e5).toISOString();
+  const groups = {};
+  all.filter(r => r.checked >= since).forEach(r => (groups[`${r.city}: ${r.depart} to ${r.back}`] ||= []).push(r));
+  for (const [name, rows] of Object.entries(groups)) {
+    const last = rows[rows.length - 1];
+    add(out, 'h2', `${name}: $${last.price}`);
+    const link = add(out, 'a', 'Check on Google Flights');
+    link.href = last.link;
+    const table = add(out, 'table');
+    const head = add(table, 'tr');
+    ['Checked', 'Price', 'Airline', 'Stops', 'Hours'].forEach(h => add(head, 'th', h));
+    rows.slice().reverse().forEach(r => {
+      const tr = add(table, 'tr');
+      [new Date(r.checked).toLocaleString(), '$' + r.price, r.airline, r.stops, r.minutes ? (r.minutes / 60).toFixed(1) : '?'].forEach(v => add(tr, 'td', v));
+    });
+  }
+  if (!Object.keys(groups).length) out.textContent = 'No prices in the last 7 days.';
+}).catch(() => out.textContent = 'No history yet. Run the tracker first.');
+</script>
