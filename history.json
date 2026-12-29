@@ -430,5 +430,77 @@
   "stops": 2,
   "minutes": 945,
   "link": "https://www.google.com/travel/flights?hl=en&gl=ca&curr=CAD&tfs=CBwQAhoeEgoyMDI3LTA3LTI2agcIARIDWVdHcgcIARIDS1JLGh4SCjIwMjctMDgtMDhqBwgBEgNLUktyBwgBEgNZV0dAAUgBcAGYAQE&tfu=EgIIAQ"
+ },
+ {
+  "checked": "2026-12-29T14:05+00:00",
+  "code": "LIS",
+  "city": "Lisbon",
+  "depart": "2027-07-26",
+  "back": "2027-08-07",
+  "price": 1448,
+  "airline": "Air Canada",
+  "stops": 1,
+  "minutes": 700,
+  "link": "https://www.google.com/travel/flights?hl=en&gl=ca&curr=CAD&tfs=CBwQAhoeEgoyMDI3LTA3LTI2agcIARIDWVdHcgcIARIDTElTGh4SCjIwMjctMDgtMDdqBwgBEgNMSVNyBwgBEgNZV0dAAUgBcAGYAQE&tfu=EgIIAQ"
+ },
+ {
+  "checked": "2026-12-29T14:05+00:00",
+  "code": "LIS",
+  "city": "Lisbon",
+  "depart": "2027-07-26",
+  "back": "2027-08-08",
+  "price": 1281,
+  "airline": "Porter Airlines, Air Transat",
+  "stops": 1,
+  "minutes": 980,
+  "link": "https://www.google.com/travel/flights?hl=en&gl=ca&curr=CAD&tfs=CBwQAhoeEgoyMDI3LTA3LTI2agcIARIDWVdHcgcIARIDTElTGh4SCjIwMjctMDgtMDhqBwgBEgNMSVNyBwgBEgNZV0dAAUgBcAGYAQE&tfu=EgIIAQ"
+ },
+ {
+  "checked": "2026-12-29T14:05+00:00",
+  "code": "OPO",
+  "city": "Porto",
+  "depart": "2027-07-26",
+  "back": "2027-08-07",
+  "price": 1234,
+  "airline": "Porter Airlines, Air Transat",
+  "stops": 1,
+  "minutes": 1110,
+  "link": "https://www.google.com/travel/flights?hl=en&gl=ca&curr=CAD&tfs=CBwQAhoeEgoyMDI3LTA3LTI2agcIARIDWVdHcgcIARIDT1BPGh4SCjIwMjctMDgtMDdqBwgBEgNPUE9yBwgBEgNZV0dAAUgBcAGYAQE&tfu=EgIIAQ"
+ },
+ {
+  "checked": "2026-12-29T14:05+00:00",
+  "code": "OPO",
+  "city": "Porto",
+  "depart": "2027-07-26",
+  "back": "2027-08-08",
+  "price": 1577,
+  "airline": "United",
+  "stops": 2,
+  "minutes": 970,
+  "link": "https://www.google.com/travel/flights?hl=en&gl=ca&curr=CAD&tfs=CBwQAhoeEgoyMDI3LTA3LTI2agcIARIDWVdHcgcIARIDT1BPGh4SCjIwMjctMDgtMDhqBwgBEgNPUE9yBwgBEgNZV0dAAUgBcAGYAQE&tfu=EgIIAQ"
+ },
+ {
+  "checked": "2026-12-29T14:05+00:00",
+  "code": "KRK",
+  "city": "Krakow",
+  "depart": "2027-07-26",
+  "back": "2027-08-07",
+  "price": 1770,
+  "airline": "United, Lufthansa",
+  "stops": 2,
+  "minutes": 940,
+  "link": "https://www.google.com/travel/flights?hl=en&gl=ca&curr=CAD&tfs=CBwQAhoeEgoyMDI3LTA3LTI2agcIARIDWVdHcgcIARIDS1JLGh4SCjIwMjctMDgtMDdqBwgBEgNLUktyBwgBEgNZV0dAAUgBcAGYAQE&tfu=EgIIAQ"
+ },
+ {
+  "checked": "2026-12-29T14:05+00:00",
+  "code": "KRK",
+  "city": "Krakow",
+  "depart": "2027-07-26",
+  "back": "2027-08-08",
+  "price": 1470,
+  "airline": "WestJet, Scandinavian Airlines",
+  "stops": 2,
+  "minutes": 945,
+  "link": "https://www.google.com/travel/flights?hl=en&gl=ca&curr=CAD&tfs=CBwQAhoeEgoyMDI3LTA3LTI2agcIARIDWVdHcgcIARIDS1JLGh4SCjIwMjctMDgtMDhqBwgBEgNLUktyBwgBEgNZV0dAAUgBcAGYAQE&tfu=EgIIAQ"
  }
 ]
